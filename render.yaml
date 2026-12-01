@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: dropgram
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn webserver:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_PATH
+        value: /var/data/messenger.db
+      - key: MEDIA_DIR
+        value: /var/data/uploads
+    disk:
+      name: dropgram-data
+      mountPath: /var/data
+      sizeGB: 1
