@@ -1,30 +1,78 @@
 <!doctype html>
 <html lang="uz">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07152f"><link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./auth.css"><link rel="stylesheet" href="./features.css"><link rel="stylesheet" href="./media-gifts.css"><link rel="stylesheet" href="./profile-stories.css"><link rel="stylesheet" href="./update-notice.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07152f">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>PaxtaGram</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="stylesheet" href="./auth.css?v=13">
 </head>
 <body>
 <main id="auth" class="auth-screen">
-  <section class="auth-visual"><div class="auth-logo"><span>P</span></div><h1>PaxtaGram</h1><p>Xavfsiz tezkor suhbatlar</p></section>
-  <section class="auth-card-wrap"><div class="auth-card"><h2 id="auth-title">Kirish</h2><p id="auth-description">Foydalanuvchi nomi va parolni kiriting.</p>
-    <form id="auth-form"><label for="first-name" id="first-name-label" class="optional-field hidden">Ism</label><input id="first-name" class="optional-field hidden" autocomplete="given-name" placeholder="Ismingiz"><label for="username">Foydalanuvchi nomi</label><input id="username" autocomplete="username" placeholder="masalan, umar_dev" required><label for="password">Parol</label><input id="password" type="password" autocomplete="current-password" minlength="6" required><button id="auth-submit" class="auth-primary" type="submit">Davom etish</button><p id="auth-error" class="auth-error"></p></form>
-    <div class="auth-links"><button type="button" id="dg-login-tab" class="active">Kirish</button><span>·</span><button type="button" id="dg-register-tab">Ro‘yxatdan o‘tish</button></div><button type="button" class="telegram-login">Telegram orqali kirish</button>
-  </div></section>
+  <section class="auth-visual">
+    <div class="auth-logo">P</div>
+    <h1>PaxtaGram</h1>
+    <p>Xavfsiz tezkor suhbatlar</p>
+  </section>
+  <section class="auth-card-wrap">
+    <div class="auth-card">
+      <h2 id="auth-title">Kirish</h2>
+      <p id="auth-description" class="auth-description">Foydalanuvchi nomi va parolni kiriting.</p>
+      <form id="auth-form">
+        <label id="first-name-label" for="first-name" class="hidden">Ism</label>
+        <input id="first-name" class="hidden" autocomplete="given-name" placeholder="Ismingiz">
+        <label for="username">Foydalanuvchi nomi</label>
+        <input id="username" autocomplete="username" placeholder="masalan, umar_dev" required>
+        <label for="password">Parol</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+        <button id="auth-submit" class="auth-primary" type="submit">Davom etish</button>
+        <p id="auth-error" class="auth-error"></p>
+      </form>
+      <div class="auth-links">
+        <button id="dg-login-tab" class="active" type="button">Kirish</button>
+        <span>·</span>
+        <button id="dg-register-tab" type="button">Ro‘yxatdan o‘tish</button>
+      </div>
+      <button class="telegram-login" type="button">Telegram orqali kirish</button>
+    </div>
+  </section>
 </main>
+
 <main id="messenger" class="app hidden">
-  <aside class="sidebar"><header class="topbar"><button id="profile-open" class="brand-profile" type="button"><span class="brand-mark mini">P</span><strong>PaxtaGram</strong></button><button id="settings-open" class="icon-btn" type="button" title="Sozlamalar">⚙</button></header><div id="dg-story-strip" class="story-strip"></div><div class="search-wrap"><input id="search" type="search" placeholder="Username orqali qidirish"></div><div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn">＋ Guruh</button></div><div id="chat-list" class="chat-list"></div></aside>
-  <section id="conversation" class="conversation empty-state"><div class="welcome"><div class="brand-mark large">P</div><h2>PaxtaGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun foydalanuvchini qidiring.</p></div></section>
-  <aside id="settings-panel" class="settings-panel"><button id="settings-close" class="settings-back" type="button">‹</button><h2>Sozlamalar</h2><button id="profile-open-settings" class="settings-profile" type="button"><span id="settings-avatar" class="profile-avatar">P</span><span><strong id="settings-name">Profil</strong><small id="settings-username"></small></span></button><nav class="settings-nav"><button type="button" data-setting="profile">👤 <span>Profil</span></button><button type="button" data-setting="contacts">◎ <span>Kontaktlar</span></button><button type="button" data-setting="privacy">◉ <span>Maxfiylik</span></button><button type="button" id="logout" class="logout-setting">↪ <span>Chiqish</span></button></nav></aside>
+  <aside class="sidebar">
+    <header class="topbar">
+      <button id="profile-open" class="brand-profile" type="button"><span class="brand-mark mini">P</span><strong>PaxtaGram</strong></button>
+      <button id="settings-open" class="icon-btn" type="button" title="Sozlamalar">⚙</button>
+    </header>
+    <div id="dg-story-strip" class="story-strip"></div>
+    <div class="search-wrap"><input id="search" type="search" placeholder="Username orqali qidirish"></div>
+    <div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn" type="button">＋ Guruh</button></div>
+    <div id="chat-list" class="chat-list"></div>
+  </aside>
+  <section id="conversation" class="conversation empty-state">
+    <div class="welcome"><div class="brand-mark large">P</div><h2>PaxtaGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun foydalanuvchini qidiring.</p></div>
+  </section>
+  <aside id="settings-panel" class="settings-panel">
+    <button id="settings-close" class="settings-back" type="button">‹</button>
+    <h2>Sozlamalar</h2>
+    <button id="profile-open-settings" class="settings-profile" type="button"><span id="settings-avatar" class="profile-avatar">P</span><span><strong id="settings-name">Profil</strong><small id="settings-username"></small></span></button>
+    <nav class="settings-nav">
+      <button type="button" data-setting="profile">👤 <span>Profil</span></button>
+      <button type="button" data-setting="contacts">◎ <span>Kontaktlar</span></button>
+      <button type="button" data-setting="privacy">◉ <span>Maxfiylik</span></button>
+      <button id="logout" class="logout-setting" type="button">↪ <span>Chiqish</span></button>
+    </nav>
+  </aside>
   <div id="toast" class="toast hidden"></div>
 </main>
-<script src="./api-config.js"></script>
-<script src="./app.js" defer></script>
-<script src="./auth-upgrade.js" defer></script>
-<script src="./profile-stories.js" defer></script>
-<script src="./compat.js" defer></script>
-<script src="./realtime.js" defer></script>
-<script src="./update-notice.js" defer></script>
-</body></html>
+
+<script src="./api-config.js?v=13"></script>
+<script src="./app.js?v=13" defer></script>
+<script src="./auth-upgrade.js?v=13" defer></script>
+<script src="./realtime.js?v=13" defer></script>
+<script src="./update-notice.js?v=13" defer></script>
+</body>
+</html>
