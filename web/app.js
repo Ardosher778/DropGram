@@ -1,12 +1,6 @@
 const $=(id)=>document.getElementById(id);
 const state={user:null,chats:[],results:[],active:null,messages:[],query:''};
 
-window.DROPGRAM_API_URL=window.DROPGRAM_API_URL||'https://dropgram.onrender.com';
-function apiUrl(path){
-  if(/^https?:\/\//i.test(path))return path;
-  return new URL(String(path).replace(/^\//,''),window.DROPGRAM_API_URL.replace(/\/$/, '')+'/').toString();
-}
-
 async function request(path,options={}){
   const headers=new Headers(options.headers||{});
   if(state.user?.token)headers.set('Authorization',`Bearer ${state.user.token}`);
@@ -16,7 +10,11 @@ async function request(path,options={}){
   if(!response.ok)throw new Error(data.detail||`Xatolik (${response.status})`);
   return data;
 }
-
+function apiUrl(path){
+  if(/^https?:\/\//i.test(path))return path;
+  const base=window.DROPGRAM_API_URL||window.location.origin;
+  return new URL(String(path).replace(/^\//,''),base.replace(/\/$/, '')+'/').toString();
+}
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fullName(user){return `${user.first_name||''} ${user.last_name||''}`.trim()||user.username||'Foydalanuvchi';}
 function avatar(user,size=''){const name=escapeHtml(fullName(user).slice(0,1).toUpperCase());return user.avatar_url?`<img class="avatar ${size}" src="${escapeHtml(apiUrl(user.avatar_url))}" alt="">`:`<span class="avatar ${size}">${name}</span>`;}
@@ -37,4 +35,7 @@ function messageHtml(message){const mine=message.sender_id===state.user.id;const
 async function sendMessage(event){event.preventDefault();const text=$('message-text').value.trim();if(!text)return;try{await request('/send',{method:'POST',body:JSON.stringify({to:state.active.id,text})});$('message-text').value='';await loadMessages(state.active.id);await refreshChats();}catch(error){showToast(error.message);}}
 
 $('logout')?.addEventListener('click',showAuth);
+$('profile-button')?.addEventListener('click',()=>$('profile-panel')?.classList.remove('hidden'));
+$('profile-close')?.addEventListener('click',()=>$('profile-panel')?.classList.add('hidden'));
+
 const saved=JSON.parse(localStorage.getItem('dropgram-user')||'null');if(saved?.token)showApp(saved);
