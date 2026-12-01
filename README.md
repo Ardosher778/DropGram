@@ -1,24 +1,22 @@
 # DropGram
 
-Telegram-style messenger prototype with an Android app and a responsive browser/PWA client for iPhone, Android and desktop. Phone numbers are treated as user-chosen identifiers; SMS verification is intentionally not used. **Because numbers are not verified, anyone who knows a number can impersonate its account. Do not use real phone numbers or deploy with real users until proper authentication is added.**
+Telegram-style messenger prototype with an Android app and responsive web/PWA clients for iPhone, Android and desktop. Phone numbers are user-chosen identifiers without SMS verification, so account ownership is not proven; do not use real numbers or sensitive data.
 
-## Run the web app and API
+## Web + API
 
 ```bash
 pip install -r requirements.txt
 uvicorn webserver:app --host 0.0.0.0 --port 8000
 ```
 
-Open `http://<server-address>:8000` on a device on the same network. For public access use a domain with HTTPS. On iPhone, open the HTTPS site in Safari and use **Share → Add to Home Screen**. Android Chrome can offer **Install app**; users can also install the APK from the GitHub Actions artifact. The PWA shell is cached for launch, but messaging requires a network connection.
+Open the server address in a browser. Public deployment requires HTTPS. iPhone users can use Safari → Share → Add to Home Screen; Android users can install the PWA in Chrome or download the APK from GitHub Actions.
 
-The web client includes SMS-free phone identifier login, search, direct text chats, media upload, profile/status/privacy settings, group/channel creation, message read indicators, edit/delete/forward and block/report controls. New groups/channels are created via the API; broader member management and a polished group conversation view are still future work.
+The web prototype supports direct chats, media upload, profile/status, groups/channels, read receipts, editing/deleting/forwarding, blocking/reporting, instant direct-message reactions (tap to toggle; reaction chips show avatars and names), story posts with expiry/view counts, and chat archive/unarchive. Stories currently support text or uploaded image/video. A click on the chat list heading scrolls the open list to its top.
 
 ## Android APK
 
-The existing Kotlin/Jetpack Compose project can still build an APK using the `Build APK` GitHub Actions workflow. Configure the Android app's server address to the same HTTPS API host.
+The Kotlin/Jetpack Compose client remains available through the `Build APK` GitHub Actions workflow. Set the Android app API base URL to the deployed HTTPS host.
 
-## API and storage notes
+## Current limitations
 
-The FastAPI API provides registration, search, direct messages, uploads (up to 20 MB), profile settings, groups/channels, read receipts, editing/deleting/forwarding, block/report and push-token registration. Data currently uses SQLite (`messenger.db`) and uploads are stored locally under `uploads/`. Set `DATABASE_PATH` and `MEDIA_DIR` to change those locations. The in-memory WebSocket map is single-process only; the browser currently polls messages periodically.
-
-PostgreSQL/Redis adapters, cloud object storage, multi-process realtime fan-out and actual push delivery are not configured. Push notifications require Firebase credentials and client-side setup. Treat this as a prototype, not a production-ready secure messenger.
+This is a prototype, not a feature-complete Telegram clone. Star payments, bot platform/mini-apps, premium, voice/video calls, story archive, group membership management, reaction support in groups/channels, PostgreSQL/Redis, cloud file storage, multi-process realtime fan-out and actual push delivery need additional implementation and credentials. Current storage is SQLite and local `uploads/`, and browser chat refresh polls the API. SMS-free phone login permits impersonation; add a real authentication method before public use.
