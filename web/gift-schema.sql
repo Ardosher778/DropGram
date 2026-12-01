@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS gift_catalog(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  star_cost INTEGER NOT NULL,
+  remaining INTEGER NOT NULL,
+  emoji TEXT NOT NULL,
+  limited INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS gifts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_id INTEGER NOT NULL,
+  receiver_id INTEGER NOT NULL,
+  gift_id INTEGER NOT NOT NULL,
+  transaction_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gift_reactions(
+  gift_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  emoji TEXT NOT NULL,
+  PRIMARY KEY(gift_id,user_id,emoji)
+);
