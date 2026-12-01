@@ -1,10 +1,5 @@
-const CACHE='dropgram-shell-v2';
-const SHELL=['./','./index.html','./styles.css','./features.css','./app.js','./features.js','./manifest.json','./icon.svg'];
-
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
-self.addEventListener('fetch',event=>{
-  const url=new URL(event.request.url);
-  if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname.includes('/media/')||url.pathname.includes('/check')||url.pathname.includes('/send'))return;
-  event.respondWith(fetch(event.request).catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html'))));
-});
+const service = 'dropgram-shell-v3';
+const shell = ['./','./index.html','./styles.css','./features.css','./app.js','./features.js','./api-config.js','./feature-pack.js','./manifest.json','./icon.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(service).then(c=>c.addAll(shell))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==service).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.includes('/media/'))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));});
