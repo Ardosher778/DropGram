@@ -1,43 +1,37 @@
 (() => {
   let socket=null;
   let reconnectTimer=null;
+  let pollTimer=null;
 
   function wsUrl(){
+    const user=window.PaxtaState?.user;
+    if(!user?.token)return null;
     const base=(window.DROPGRAM_API_URL||window.location.origin).replace(/^http/,'ws').replace(/\/$/,'');
-    return `${base}/ws?token=${encodeURIComponent(window.PaxtaState?.user?.token||'')}`;
+    return `${base}/ws?token=${encodeURIComponent(user.token)}`;
   }
 
   function refreshIncoming(){
     if(!window.PaxtaState?.user)return;
-    if(typeof window.renderChats==='function')window.renderChats();
-    if(typeof window.loadMessages==='function'&&window.PaxtaState.active&&!window.PaxtaState.active.group){window.loadMessages(window.PaxtaState.active.id).catch?.(()=>{});}
-    if(typeof window.openGroup==='function'&&window.PaxtaState.active?.group){window.openGroup(window.PaxtaState.active).catch?.(()=>{});}
+    if(typeof window.refreshChats==='function')window.refreshChats().catch?.(()=>{});
+    if(window.PaxtaState.active?.group&&typeof window.openGroup==='function'){
+      window.openGroup(window.PaxtaState.active).catch?.(()=>{});
+    } else if(window.PaxtaState.active&&!window.PaxtaState.active.group&&typeof window.loadMessages==='function'){
+      window.loadMessages(window.PaxtaState.active.id).catch?.(()=>{});
+    }
   }
 
   function connect(){
-    const state=window.PaxtaState;
-    if(!state?.user?.token)return;
+    const url=wsUrl();
+    if(!url)return;
     if(socket&&(socket.readyState===0||socket.readyState===1))return;
-    try{socket=new WebSocket(wsUrl());}catch(_){schedule();return;}
-    socket.onmessage=event=>{try{const payload=JSON.parse(event.data);if(['msg','group_msg','msg_edit','msg_delete','read'].includes(payload.type))refreshIncoming();}catch(_){}};
+    try{socket=new WebSocket(url)}catch(_){schedule();return}
+    socket.onmessage=event=>{try{const p=JSON.parse(event.data);if(['msg','group_msg','msg_edit','msg_delete','read'].includes(p.type))refreshIncoming()}catch(_){}};
     socket.onclose=()=>schedule();
-    socket.onerror=()=>{try{socket.close()}catch(_){}};
   }
+  function schedule(){clearTimeout(reconnectTimer);reconnectTimer=setTimeout(connect,2000)}
+  function start(){connect();clearInterval(pollTimer);pollTimer=setInterval(()=>{if(!document.hidden)refreshIncoming()},2000)}
 
-  function schedule(){clearTimeout(reconnectTimer);reconnectTimer=setTimeout(connect,2500);}
-
-  const originalShowApp=window.showApp;
-  if(typeof originalShowApp==='function'){
-    window.showApp=function(user){originalShowApp(user);connect();};
-  }
-
-  const originalShowAuth=window.showAuth;
-  if(typeof originalShowAuth==='function'){
-    window.showAuth=function(){clearTimeout(reconnectTimer);try{socket?.close()}catch(_){ }socket=null;originalShowAuth();};
-  }
-
-  window.addEventListener('focus',()=>{connect();refreshIncoming();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){connect();refreshIncoming();}});
-
-  if(window.PaxtaState?.user?.token)connect();
+  window.addEventListener('focus',()=>{start();refreshIncoming()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+  setInterval(()=>{const saved=localStorage.getItem('dropgram-user');if(saved)start();},1000);
 })();
