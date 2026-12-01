@@ -46,16 +46,17 @@ def register(data: AuthIn):
     if not re.fullmatch(r'[a-z0-9_]{4,20}', username):
         raise HTTPException(400, 'Username 4-20 ta lotin harf, raqam yoki _ bo‘lsin')
     if len(data.password) < 6 or len(data.password) > 128:
-        raise HTTPException(400, 'Parol kamida 6 belgidan iborat bo‘lsin')
-
-    password_hash = make_password(data.password)
-    token = secrets.token_hex(32)
-    internal_phone = 'dg-' + secrets.token_hex(12)
-    first_name = (data.first_name or '').strip()[:40]
+        raise HTTPException(400, 'Parol 6-128 belgi orasida bo‘lsin')
 
     with closing(server.db()) as c:
         if c.execute('SELECT 1 FROM users WHERE username=?', (username,)).fetchone():
             raise HTTPException(409, 'Bu username band')
+
+        password_hash = make_password(data.password)
+        token = secrets.token_hex(32)
+        internal_phone = 'dg-' + secrets.token_hex(12)
+        first_name = (data.first_name or '').strip()[:40]
+
         c.execute(
             'INSERT INTO users(phone,first_name,last_name,username,token,password_hash) VALUES(?,?,?,?,?,?)',
             (internal_phone, first_name or username, '', username, token, password_hash),

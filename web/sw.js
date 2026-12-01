@@ -1,4 +1,4 @@
-const service='paxtagram-release-v11';
+const service='paxtagram-release-v12';
 const shell=['./','./index.html','./styles.css','./auth.css','./features.css','./media-gifts.css','./profile-stories.css','./update-notice.css','./app.js','./auth-upgrade.js','./api-config.js','./profile-stories.js','./compat.js','./realtime.js','./update-notice.js','./manifest.json','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(service).then(async c=>{await c.addAll(shell);await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key!==service)await caches.delete(key);await self.clients.claim()})()));
