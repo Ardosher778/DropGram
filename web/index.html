@@ -7,39 +7,49 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./features.css">
-  <link rel="stylesheet" href="./media-gifts.css">
   <link rel="stylesheet" href="./auth.css">
   <title>DropGram</title>
 </head>
 <body>
-<main id="auth" class="auth-shell"><section class="auth-card">
-  <div class="brand-mark">D</div><h1>DropGram</h1>
-  <p class="muted">Yaqinlaringiz bilan tez va oson bog‘laning</p>
-  <div class="dg-auth-tabs"><button type="button" id="dg-login-tab" class="active">Kirish</button><button type="button" id="dg-register-tab">Ro‘yxatdan o‘tish</button></div>
-  <form id="auth-form">
-    <div id="register-fields" class="hidden">
-      <label for="phone">Telefon raqam</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="998901234567">
-      <label for="first">Ism</label><input id="first" autocomplete="given-name">
-      <label for="last">Familya</label><input id="last" autocomplete="family-name">
+<main id="auth" class="auth-shell">
+  <section class="auth-card">
+    <div class="brand-mark">D</div>
+    <h1>DropGram</h1>
+    <p class="muted">Username va parol orqali davom eting</p>
+    <div class="dg-auth-tabs">
+      <button type="button" id="dg-login-tab" class="active">Kirish</button>
+      <button type="button" id="dg-register-tab">Akkaunt ochish</button>
     </div>
-    <label for="username">Username</label><input id="username" autocomplete="username" placeholder="username" required>
-    <label for="password">Parol</label><input id="password" type="password" autocomplete="current-password" minlength="6" required>
-    <p id="auth-note" class="hint">Boshqa qurilmada Username va Parol bilan kirishingiz mumkin.</p>
-    <button id="auth-submit" class="primary wide" type="submit">Kirish</button>
-  </form>
-  <p id="auth-error" class="error"></p>
-</section></main>
-<main id="messenger" class="app hidden">
-  <aside class="sidebar"><header class="topbar"><div class="brand-small"><span class="brand-mark mini">D</span><strong>DropGram</strong></div><button id="profile-button" class="icon-btn">☺</button><button id="dg-settings-button" class="icon-btn">⚙</button><button id="logout" class="icon-btn">×</button></header><div class="me-row"><strong id="me-label"></strong></div><div class="search-wrap"><input id="search" type="search" placeholder="Odamlarni qidirish…"></div><div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn">＋ Guruh</button><button id="dg-saved-button" class="text-btn">Saqlangan</button></div><div id="chat-list" class="chat-list"></div></aside>
-  <section id="conversation" class="conversation empty-state"><div class="welcome"><div class="brand-mark large">D</div><h2>DropGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun odam qidiring.</p></div></section>
-  <section id="profile-panel" class="modal hidden"><div class="modal-card"><button class="modal-close" id="profile-close">×</button><h2>Profil</h2><label>Ism</label><input id="profile-first"><label>Familya</label><input id="profile-last"><label>Holat</label><input id="profile-status"><button id="profile-save" class="primary">Saqlash</button></div></section>
-  <section id="dg-saved-panel" class="dg-saved-panel"></section><div id="toast" class="toast hidden"></div>
+    <form id="auth-form">
+      <label for="username">Username</label>
+      <input id="username" type="text" autocomplete="username" placeholder="masalan: ardosher" required>
+      <label for="password">Parol</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+      <button id="auth-submit" class="primary wide" type="submit">Kirish</button>
+    </form>
+    <p id="auth-error" class="error"></p>
+  </section>
 </main>
-<script src="./auth-upgrade.js"></script>
-<script src="./app.js" defer></script>
-<script src="./features.js" defer></script>
+
+<main id="messenger" class="app hidden">
+  <aside class="sidebar">
+    <header class="topbar">
+      <div class="brand-small"><span class="brand-mark mini">D</span><strong>DropGram</strong></div>
+      <button id="logout" class="icon-btn" title="Chiqish">×</button>
+    </header>
+    <div class="me-row"><strong id="me-label"></strong></div>
+    <div class="search-wrap"><input id="search" type="search" placeholder="Username orqali qidirish"></div>
+    <div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn">＋ Guruh</button></div>
+    <div id="chat-list" class="chat-list"></div>
+  </aside>
+  <section id="conversation" class="conversation empty-state">
+    <div class="welcome"><div class="brand-mark large">D</div><h2>DropGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun username kiriting.</p></div>
+  </section>
+  <div id="toast" class="toast hidden"></div>
+</main>
+
 <script src="./api-config.js" defer></script>
-<script src="./feature-pack.js" defer></script>
-<script src="./media-gifts.js" defer></script>
+<script src="./app.js" defer></script>
+<script src="./auth-upgrade.js" defer></script>
 </body>
 </html>
