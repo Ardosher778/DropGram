@@ -21,6 +21,7 @@ with closing(server.db()) as c:
 class AuthIn(BaseModel):
     username: str
     password: str
+    first_name: Optional[str] = None
 
 
 def hash_password(password: str, salt: str) -> str:
@@ -50,19 +51,16 @@ def register(data: AuthIn):
     password_hash = make_password(data.password)
     token = secrets.token_hex(32)
     internal_phone = 'dg-' + secrets.token_hex(12)
+    first_name = (data.first_name or '').strip()[:40]
 
     with closing(server.db()) as c:
         if c.execute('SELECT 1 FROM users WHERE username=?', (username,)).fetchone():
             raise HTTPException(409, 'Bu username band')
-        try:
-            c.execute(
-                'INSERT INTO users(phone,first_name,last_name,username,token,password_hash) VALUES(?,?,?,?,?,?)',
-                (internal_phone, username, '', username, token, password_hash),
-            )
-            c.commit()
-        except Exception:
-            c.rollback()
-            raise
+        c.execute(
+            'INSERT INTO users(phone,first_name,last_name,username,token,password_hash) VALUES(?,?,?,?,?,?)',
+            (internal_phone, first_name or username, '', username, token, password_hash),
+        )
+        c.commit()
         row = c.execute('SELECT * FROM users WHERE username=?', (username,)).fetchone()
     return {'user': server.private(row)}
 

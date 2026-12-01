@@ -1,5 +1,6 @@
-const service='paxtagram-realtime-v8';
-const shell=['./','./index.html','./styles.css','./auth.css','./features.css','./media-gifts.css','./profile-stories.css','./app.js','./auth-upgrade.js','./api-config.js','./profile-stories.js','./realtime.js','./manifest.json','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(service).then(c=>c.addAll(shell))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==service).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.includes('/media/'))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));});
+const service='paxtagram-release-v10';
+const shell=['./','./index.html','./styles.css','./auth.css','./features.css','./media-gifts.css','./profile-stories.css','./update-notice.css','./app.js','./auth-upgrade.js','./api-config.js','./profile-stories.js','./realtime.js','./update-notice.js','./manifest.json','./icon.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(service).then(async c=>{await c.addAll(shell);await self.skipWaiting()})));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys()){if(key!==service)await caches.delete(key);}await self.clients.claim();})()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.includes('/media/'))return;if(u.pathname.endsWith('.js')||u.pathname.endsWith('.css')||u.pathname.endsWith('.html')||u.pathname==='/'||u.pathname.endsWith('/')){e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(service).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)));return;}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});

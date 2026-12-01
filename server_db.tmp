@@ -1,0 +1,14 @@
+import os
+import re
+import secrets
+import sqlite3
+import time
+from contextlib import closing
+from pathlib import Path
+from typing import Optional
+
+DB_FILE = os.getenv("DATABASE_PATH", "/var/data/messenger.db" if Path("/var/data").exists() else "messenger.db")
+DB_PATH = Path(DB_FILE)
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+MEDIA_DIR = Path(os.getenv("MEDIA_DIR", "uploads"))
+MEDIA_DIR.mkdir(parents=True, exist_ok=True)
