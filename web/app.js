@@ -1,6 +1,12 @@
 const $=(id)=>document.getElementById(id);
 const state={user:null,chats:[],results:[],active:null,messages:[],query:''};
 
+window.DROPGRAM_API_URL=window.DROPGRAM_API_URL||'https://dropgram.onrender.com';
+function apiUrl(path){
+  if(/^https?:\/\//i.test(path))return path;
+  return new URL(String(path).replace(/^\//,''),window.DROPGRAM_API_URL.replace(/\/$/, '')+'/').toString();
+}
+
 async function request(path,options={}){
   const headers=new Headers(options.headers||{});
   if(state.user?.token)headers.set('Authorization',`Bearer ${state.user.token}`);
@@ -11,76 +17,24 @@ async function request(path,options={}){
   return data;
 }
 
-function apiUrl(path){
-  if(/^https?:\/\//i.test(path))return path;
-  return new URL(String(path).replace(/^\//,''),window.location.origin+'/').toString();
-}
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fullName(user){return `${user.first_name||''} ${user.last_name||''}`.trim()||user.username||'Foydalanuvchi';}
 function avatar(user,size=''){const name=escapeHtml(fullName(user).slice(0,1).toUpperCase());return user.avatar_url?`<img class="avatar ${size}" src="${escapeHtml(apiUrl(user.avatar_url))}" alt="">`:`<span class="avatar ${size}">${name}</span>`;}
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2800);}
 
-function showApp(user){
-  state.user=user;
-  localStorage.setItem('dropgram-user',JSON.stringify(user));
-  $('auth')?.classList.add('hidden');
-  $('messenger')?.classList.remove('hidden');
-  $('me-label').textContent='@'+(user.username||'');
-  refreshChats();
-}
-function showAuth(){
-  state.user=null;localStorage.removeItem('dropgram-user');
-  $('messenger')?.classList.add('hidden');$('auth')?.classList.remove('hidden');
-}
+function showApp(user){state.user=user;localStorage.setItem('dropgram-user',JSON.stringify(user));$('auth')?.classList.add('hidden');$('messenger')?.classList.remove('hidden');$('me-label').textContent='@'+(user.username||'');refreshChats();}
+function showAuth(){state.user=null;localStorage.removeItem('dropgram-user');$('messenger')?.classList.add('hidden');$('auth')?.classList.remove('hidden');}
 
-async function refreshChats(){
-  if(!state.user)return;
-  try{const data=await request('/chats');state.chats=data.chats||[];renderChats();}catch(error){if(error.message.includes('401')||error.message.includes('Sessiya'))showAuth();}
-}
-function renderChats(){
-  const items=state.query?state.results.map(user=>({user,text:'@'+user.username,ts:0,search:true})):state.chats;
-  $('chat-list').innerHTML=items.map(item=>`<button class="chat-item" data-id="${item.user.id}">${avatar(item.user)}<span class="chat-copy"><strong>${escapeHtml(fullName(item.user))}</strong><small>${escapeHtml(item.text||'@'+item.user.username)}</small></span></button>`).join('');
-  $('chat-list').querySelectorAll('[data-id]').forEach(button=>button.onclick=()=>openChat([...state.chats.map(c=>c.user),...state.results].find(u=>u.id===Number(button.dataset.id))));
-}
+async function refreshChats(){if(!state.user)return;try{const data=await request('/chats');state.chats=data.chats||[];renderChats();}catch(error){if(error.message.includes('401')||error.message.includes('Sessiya'))showAuth();}}
+function renderChats(){const items=state.query?state.results.map(user=>({user,text:'@'+user.username,ts:0,search:true})):state.chats;$('chat-list').innerHTML=items.map(item=>`<button class="chat-item" data-id="${item.user.id}">${avatar(item.user)}<span class="chat-copy"><strong>${escapeHtml(fullName(item.user))}</strong><small>${escapeHtml(item.text||'@'+item.user.username)}</small></span></button>`).join('');$('chat-list').querySelectorAll('[data-id]').forEach(button=>button.onclick=()=>openChat([...state.chats.map(c=>c.user),...state.results].find(u=>u.id===Number(button.dataset.id))));}
 
-let searchTimeout;
-$('search')?.addEventListener('input',()=>{
-  clearTimeout(searchTimeout);
-  searchTimeout=setTimeout(async()=>{
-    state.query=$('search').value.trim();
-    if(!state.query){state.results=[];renderChats();return;}
-    try{const data=await request(`/search?q=${encodeURIComponent(state.query)}`);state.results=data.users||[];renderChats();}catch(error){showToast(error.message);}
-  },180);
-});
+let searchTimeout;$('search')?.addEventListener('input',()=>{clearTimeout(searchTimeout);searchTimeout=setTimeout(async()=>{state.query=$('search').value.trim();if(!state.query){state.results=[];renderChats();return;}try{const data=await request(`/search?q=${encodeURIComponent(state.query)}`);state.results=data.users||[];renderChats();}catch(error){showToast(error.message);}},180);});
 
-function openChat(user){
-  if(!user)return;
-  state.active=user;state.messages=[];
-  renderChats();loadMessages(user.id);
-}
-async function loadMessages(id){
-  try{const data=await request(`/messages/${id}`);state.messages=data.messages||[];renderConversation();}catch(error){showToast(error.message);}
-}
-function renderConversation(){
-  if(!state.active)return;
-  const panel=$('conversation');
-  panel.className='conversation';
-  panel.innerHTML=`<header class="conversation-head">${avatar(state.active)}<div><strong>${escapeHtml(fullName(state.active))}</strong><small>@${escapeHtml(state.active.username||'')}</small></div></header><div id="messages" class="messages">${state.messages.map(messageHtml).join('')}</div><form id="send-form" class="composer"><textarea id="message-text" placeholder="Xabar..."></textarea><button class="primary" type="submit">Yuborish</button></form>`;
-  $('send-form').onsubmit=sendMessage;
-  $('messages').scrollTop=$('messages').scrollHeight;
-}
-function messageHtml(message){
-  const mine=message.sender_id===state.user.id;
-  const text=message.deleted?'Xabar o‘chirildi':escapeHtml(message.text||'');
-  return `<article class="bubble ${mine?'mine':''}"><div>${text}</div><small>${new Date(message.ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></article>`;
-}
-async function sendMessage(event){
-  event.preventEvent?.();event.preventDefault();
-  const text=$('message-text').value.trim();if(!text)return;
-  try{await request('/send',{method:'POST',body:JSON.stringify({to:state.active.id,text})});$('message-text').value='';await loadMessages(state.active.id);await refreshChats();}catch(error){showToast(error.message);}
-}
+function openChat(user){if(!user)return;state.active=user;state.messages=[];renderChats();loadMessages(user.id);}
+async function loadMessages(id){try{const data=await request(`/messages/${id}`);state.messages=data.messages||[];renderConversation();}catch(error){showToast(error.message);}}
+function renderConversation(){if(!state.active)return;const panel=$('conversation');panel.className='conversation';panel.innerHTML=`<header class="conversation-head">${avatar(state.active)}<div><strong>${escapeHtml(fullName(state.active))}</strong><small>@${escapeHtml(state.active.username||'')}</small></div></header><div id="messages" class="messages">${state.messages.map(messageHtml).join('')}</div><form id="send-form" class="composer"><textarea id="message-text" placeholder="Xabar..."></textarea><button class="primary" type="submit">Yuborish</button></form>`;$('send-form').onsubmit=sendMessage;$('messages').scrollTop=$('messages').scrollHeight;}
+function messageHtml(message){const mine=message.sender_id===state.user.id;const text=message.deleted?'Xabar o‘chirildi':escapeHtml(message.text||'');return `<article class="bubble ${mine?'mine':''}"><div>${text}</div><small>${new Date(message.ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small></article>`;}
+async function sendMessage(event){event.preventDefault();const text=$('message-text').value.trim();if(!text)return;try{await request('/send',{method:'POST',body:JSON.stringify({to:state.active.id,text})});$('message-text').value='';await loadMessages(state.active.id);await refreshChats();}catch(error){showToast(error.message);}}
 
 $('logout')?.addEventListener('click',showAuth);
-
-const saved=JSON.parse(localStorage.getItem('dropgram-user')||'null');
-if(saved?.token)showApp(saved);
+const saved=JSON.parse(localStorage.getItem('dropgram-user')||'null');if(saved?.token)showApp(saved);
