@@ -5,30 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#176bda">
   <meta name="description" content="DropGram — tezkor va qulay messenjer">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/icon.svg">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/features.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./features.css">
   <title>DropGram</title>
 </head>
 <body>
   <main id="auth" class="auth-shell">
     <section class="auth-card"><div class="brand-mark">D</div><h1>DropGram</h1><p class="muted">Yaqinlaringiz bilan tez va oson bog‘laning</p>
       <form id="auth-form"><label for="phone">Telefon raqam</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="998901234567" required minlength="7">
-        <div id="register-fields" class="hidden"><label for="first">Ism</label><input id="first" autocomplete="given-name"><label for="last">Familya</label><input id="last" autocomplete="family-name"><label for="username">Username</label><input id="username" placeholder="username" autocomplete="username"></div>
+        <div id="register-fields" class="hidden"><label for="first">Ism</label><input id="first" autocomplete="given-name"><label for="last">Familya</label><input id="last" autocomplete="family-name"><label for="username">Username</label><input id="username" autocomplete="username"></div>
         <p id="auth-note" class="hint">SMS yuborilmaydi. Raqam faqat akkaunt identifikatori sifatida ishlatiladi.</p><button id="auth-submit" class="primary wide" type="submit">Davom etish</button>
       </form><p id="auth-error" class="error"></p><p class="security-note">Diqqat: raqam tasdiqlanmagani uchun boshqa kishi ham sizning raqamingiz nomidan akkauntga kira olishi mumkin. Maxfiy yoki muhim ma’lumot yubormang.</p>
     </section>
   </main>
   <main id="messenger" class="app hidden">
-    <aside class="sidebar"><header class="topbar"><div class="brand-small"><span class="brand-mark mini">D</span><strong>DropGram</strong></div><button id="install-button" class="icon-btn hidden" title="Ilovani o‘rnatish">⬇</button><button id="profile-button" class="icon-btn" title="Profil">⋮</button></header>
+    <aside class="sidebar"><header class="topbar"><div class="brand-small"><span class="brand-mark mini">D</span><strong>DropGram</strong></div><button id="install-button" class="icon-btn hidden" title="Ilovani o‘rnatish">↓</button><button id="profile-button" class="icon-btn" title="Profil">•</button><button id="logout" class="icon-btn" title="Chiqish">×</button></header>
+      <div class="me-row"><strong id="me-label"></strong></div>
       <div class="search-wrap"><input id="search" type="search" placeholder="Odamlarni qidirish…" aria-label="Qidirish"></div>
-      <div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn">＋ Guruh</button></div><div id="chat-list" class="chat-list"></div><div class="sidebar-footer"><span id="me-label"></span><button id="logout" class="text-btn">Chiqish</button></div>
+      <div class="list-heading"><span id="list-title">Chatlar</span><button id="new-group" class="text-btn">＋ Guruh</button></div><div id="chat-list" class="chat-list"></div><div class="sidebar-footer"><button id="web-install" class="text-btn hidden">Ilovani o‘rnatish</button></div>
     </aside>
-    <section id="conversation" class="conversation empty-state"><div class="welcome"><div class="brand-mark large">D</div><h2>DropGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun odam qidiring yoki chap tomondan suhbatni tanlang.</p><button id="web-install" class="secondary hidden">Ilovani o‘rnatish</button></div></section>
-    <section id="profile-panel" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><button class="modal-close" id="profile-close">×</button><h2>Profil</h2><label>Ism</label><input id="profile-first"><label>Familya</label><input id="profile-last"><label>Holat (status)</label><input id="profile-status" maxlength="140" placeholder="Bugun kayfiyat zo‘r…"><label class="check-row"><input id="profile-private" type="checkbox"> Profilimni private qilish</label><label>Profil rasmi</label><input id="profile-avatar" type="file" accept="image/*"><button id="profile-save" class="primary wide">Saqlash</button><p id="profile-error" class="error"></p></div></section>
+    <section id="conversation" class="conversation empty-state"><div class="welcome"><div class="brand-mark large">D</div><h2>DropGram’ga xush kelibsiz</h2><p>Chatni boshlash uchun odam qidiring yoki guruh yarating.</p></div></section>
+    <section id="profile-panel" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><button class="modal-close" id="profile-close">×</button><h2>Profil</h2><label>Ism</label><input id="profile-first"><label>Familya</label><input id="profile-last"><label>Holat</label><input id="profile-status"><label><input id="profile-private" type="checkbox"> Profilni private qilish</label><label>Profil rasmi</label><input id="profile-avatar" type="file" accept="image/*"><p id="profile-error" class="error"></p><button id="profile-save" class="primary">Saqlash</button></div></section>
     <div id="toast" class="toast hidden"></div>
   </main>
-  <script src="/app.js" defer></script><script src="/features.js" defer></script>
+  <script src="./app.js" defer></script><script src="./features.js" defer></script>
 </body>
 </html>
